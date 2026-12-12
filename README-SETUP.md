@@ -8,7 +8,7 @@ The app is 100% built. You just create the free backend, paste 6 values, and put
 3. Firestore → **Rules** tab → replace everything with the contents of `firestore.rules` → **Publish**.
 4. **Build → Authentication** → *Get started* → Sign-in method → **Anonymous** → Enable → Save.
 5. Project overview → click the **</>** (web) icon → register app (any nickname) → copy the `firebaseConfig` values into **config.js** in this folder.
-6. In `config.js`, also change `FAMILY_ID` to your own private word (same on all devices).
+6. The family key is **not** kept in `config.js` (this repo is public). An admin creates the family doc `families/<random id>` with a random `joinKey`, and each device opens the private link `https://<your app>/#join=<id>.<joinKey>` once. To lock out old devices, change `joinKey` and delete their `members` docs.
 
 ## B. Put it online (pick ONE)
 **Option 1 — easiest, no coding (2 min):** go to **app.netlify.com/drop** and drag this whole folder in. You get a permanent https link. (Create the free account it offers so the site stays up.)

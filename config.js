@@ -8,5 +8,5 @@ window.ISI_CONFIG = {
   messagingSenderId: "683138910274",
   appId: "1:683138910274:web:163c5d0b4d697c850cc5db"
 };
-// Private family key — names your shared data. Keep it secret; must be IDENTICAL on every device.
-window.FAMILY_ID = "ironfam-6b80b7f48283cab5da7fee8686f697b2";
+// The family key is no longer kept here (this repo is public). Each device opens the
+// private family link once (https://<app>/#join=...), which stores it on that device only.

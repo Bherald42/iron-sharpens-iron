@@ -1,8 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // One private doc per family. The family ID and its join key are random and never in this
+    // (public) repo. A device becomes a member by opening the family link once, which writes
+    // members/{its uid} with the current join key. Only members can read or update the family.
+    // Families are created and keys rotated by an admin (Firebase console / admin script).
     match /families/{family} {
-      allow read, write: if request.auth != null;
+      function fam() { return get(/databases/$(database)/documents/families/$(family)).data; }
+      function isMember() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/families/$(family)/members/$(request.auth.uid));
+      }
+      allow get: if isMember();
+      allow update: if isMember()
+        && request.resource.data.joinKey == resource.data.joinKey
+        && request.resource.data.keys().hasOnly(['j', 't', 'joinKey']);
+      allow list, create, delete: if false;
+
+      match /members/{uid} {
+        allow get: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && family.size() >= 20
+          && request.resource.data.keys().hasOnly(['joinKey', 'at', 'ua'])
+          && request.resource.data.joinKey is string
+          && request.resource.data.joinKey == fam().joinKey;
+        allow list, delete: if false;
+      }
     }
   }
 }

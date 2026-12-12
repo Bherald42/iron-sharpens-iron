@@ -1309,7 +1309,7 @@ function streak(fn){let n=0;const d=new Date();const key=x=>x.getFullYear()+"-"+
 /* storage */
 function lsLoad(){try{const r=localStorage.getItem("auraAthleteV2");if(r)return JSON.parse(r);}catch(e){}return null;}
 function lsSave(){try{localStorage.setItem("auraAthleteV2",JSON.stringify(state));localStorage.setItem("auraProfile",profile||"");}catch(e){}}
-function scheduleSave(){lsSave();if(!fdoc)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastT=Date.now();fdoc.set({j:JSON.stringify(state),t:lastT}).catch(()=>{});},900);}
+function scheduleSave(){lsSave();if(!fdoc)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{lastT=Date.now();fdoc.update({j:JSON.stringify(state),t:lastT}).catch(()=>{});},900);}
 function fix(s){
  if(!s||typeof s!=="object")s={};
  s.isaac=s.isaac&&typeof s.isaac==="object"?s.isaac:{};
@@ -1333,6 +1333,14 @@ function fix(s){
  if(!s.start)s.start=todayKey();
  return s;
 }
+/* Family link: https://<app>/#join=<familyId>.<joinKey>. Opened once per device, kept only on
+   that device (never in the repo). The family ID and join key are random and private. */
+function familyLink(){
+ let f=null;try{f=JSON.parse(localStorage.getItem("isiFamily")||"null");}catch(e){}
+ const m=String(location.hash||"").match(/join=([A-Za-z0-9_-]{20,})\.([A-Za-z0-9_-]{20,})/);
+ if(m){f={id:m[1],key:m[2]};try{localStorage.setItem("isiFamily",JSON.stringify(f));}catch(e){}try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}
+ return f&&f.id&&f.key?f:null;
+}
 async function initStorage(){
  const local=lsLoad();if(local)state=fix(local);
  const last=(()=>{try{return localStorage.getItem("auraProfile");}catch(e){return null;}})();
@@ -1343,12 +1351,18 @@ async function initStorage(){
   firebase.initializeApp(ISI_CONFIG);
   try{await firebase.firestore().enablePersistence({synchronizeTabs:true});}catch(e){}
   await firebase.auth().signInAnonymously();
+  const fam=familyLink();
+  if(!fam){console.warn("No family link on this device yet — running on this device only.");setTimeout(()=>toast("Open your family link once on this device to sync"),1500);return;}
   fdb=firebase.firestore();
-  fdoc=fdb.collection("families").doc(window.FAMILY_ID||"our-family");
+  const ref=fdb.collection("families").doc(fam.id);
+  // Join (or re-confirm) this device as a family member. The rules only accept the current join key.
+  try{await ref.collection("members").doc(firebase.auth().currentUser.uid).set({joinKey:fam.key,at:Date.now(),ua:String(navigator.userAgent||"").slice(0,80)});}
+  catch(e){console.warn("Family link not accepted",e);toast("This family link has changed. Ask for the new one.");return;}
+  fdoc=ref;
   fdoc.onSnapshot(s=>{
    if(s.exists){const d=s.data();
     if(d&&d.j&&d.t>lastT){try{state=fix(JSON.parse(d.j));lastT=d.t;lsSave();render();}catch(e){}}
-   } else { scheduleSave(); }
+   }
   },()=>{});
  }catch(e){console.warn("Sync unavailable",e);}
 }
@@ -2465,7 +2479,7 @@ var _gm=$("growMore");if(_gm)_gm.addEventListener("click",function(){feedCount+=
 /* ============ BACKUP / RESTORE ============ */
 function exportBackup(){
  try{
-  const payload={app:"iron-sharpens-iron",version:1,exportedAt:new Date().toISOString(),familyId:(window.FAMILY_ID||null),state:state};
+  const payload={app:"iron-sharpens-iron",version:1,exportedAt:new Date().toISOString(),state:state};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
@@ -2487,7 +2501,7 @@ function importBackup(file){
    state=fix(incoming);
    lsSave();
    lastT=Date.now();
-   if(fdoc){try{fdoc.set({j:JSON.stringify(state),t:lastT});}catch(e){}}
+   if(fdoc){try{fdoc.update({j:JSON.stringify(state),t:lastT}).catch(()=>{});}catch(e){}}
    render();
    toast("Backup restored \u2705");
   }catch(e){alert("That file wasn\u2019t a valid Iron Sharpens Iron backup.");}
