@@ -740,6 +740,7 @@ input,button{font-size:16px} /* prevent iOS zoom */
 <div class="scanmodal hidden" id="driveModal">
   <div class="scanhead"><h2 class="disp" style="font-size:20px">🚗 French · Drive Mode</h2><button class="switch" id="driveClose">Close ✕</button></div>
   <div class="muted" style="text-align:center;margin:8px auto 0;max-width:460px;line-height:1.5">Hear the English → <b>say it in French out loud</b> → hear the native answer. Active recall + spaced practice — the method the research backs. Keep the screen on and the app open while you drive; audio plays through your car.</div>
+  <div class="muted" id="dmHelp" style="display:none;text-align:center;max-width:460px;margin:10px auto 0;line-height:1.5;color:var(--gold)"></div>
   <div class="dmstage">
     <div class="dmprog" id="dmProg"></div>
     <div class="dmprompt" id="dmPrompt">Tap Start</div>
@@ -2763,10 +2764,10 @@ function renderDadGlance(e){
 var frVoice=null,enVoice=null;
 function frPickVoices(){try{var vs=speechSynthesis.getVoices();frVoice=vs.find(function(v){return /^fr/i.test(v.lang);})||frVoice;enVoice=vs.find(function(v){return /^en/i.test(v.lang);})||enVoice;}catch(e){}}
 if("speechSynthesis" in window){frPickVoices();try{speechSynthesis.onvoiceschanged=frPickVoices;}catch(e){}}
-function say(text,lang,rate){return new Promise(function(res){if(!("speechSynthesis" in window)){setTimeout(res,500);return;}try{var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||1;if(lang.indexOf("fr")===0&&frVoice)u.voice=frVoice;else if(lang.indexOf("en")===0&&enVoice)u.voice=enVoice;u.onend=function(){res();};u.onerror=function(){res();};speechSynthesis.speak(u);}catch(e){res();}});}
+function say(text,lang,rate){return new Promise(function(res){if(!("speechSynthesis" in window)){setTimeout(res,500);return;}try{var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||1;u.volume=1;u.pitch=1;if(lang.indexOf("fr")===0&&frVoice)u.voice=frVoice;else if(lang.indexOf("en")===0&&enVoice)u.voice=enVoice;u.onend=function(){res();};u.onerror=function(){res();};speechSynthesis.speak(u);}catch(e){res();}});}
 function gap(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function sayFr(text){if("speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}frPickVoices();say(text,"fr-FR",0.9);}
-var dmOn=false,dmQueue=[],dmPos=0,dmSlow=false,dmTok=0;
+var dmOn=false,dmQueue=[],dmPos=0,dmSlow=false,dmTok=0,dmKeep=null;
 function dmBuildQueue(){
  var srs=state.dad.frSrs||(state.dad.frSrs={});var now=Date.now();var N=FRPHRASE.length;var due=[],fresh=[];
  for(var i=0;i<N;i++){var r=srs[i];if(!r)fresh.push(i);else{var ivl=[0,1,2,4,8,16][Math.min(5,r.box||0)]*86400000;if(now-(r.seen||0)>=ivl)due.push(i);}}
@@ -2780,6 +2781,7 @@ function dmSet(id,html){var e=$(id);if(e)e.innerHTML=html;}
 function dmBtnLbl(){var b=$("dmToggle");if(b)b.innerHTML=dmOn?"\u23f8 Pause":"\u25b6 Start";}
 async function dmRun(){
  var my=++dmTok;dmOn=true;dmBtnLbl();
+ try{if(dmKeep)clearInterval(dmKeep);dmKeep=setInterval(function(){try{if("speechSynthesis" in window&&speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},4000);}catch(e){}
  if(!dmQueue.length){dmQueue=dmBuildQueue();dmPos=0;}
  while(dmOn&&my===dmTok){
   if(dmPos>=dmQueue.length){dmQueue=dmBuildQueue();dmPos=0;}
@@ -2799,8 +2801,8 @@ async function dmRun(){
   dmPos++;
  }
 }
-function dmStop(){dmOn=false;dmTok++;if("speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}dmBtnLbl();}
-function dmToggle(){if(dmOn)dmStop();else{frPickVoices();dmRun();}}
+function dmStop(){dmOn=false;dmTok++;if(dmKeep){clearInterval(dmKeep);dmKeep=null;}if("speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}dmBtnLbl();}
+function dmToggle(){if(dmOn)dmStop();else{frPickVoices();try{speechSynthesis.cancel();speechSynthesis.resume();}catch(e){}dmRun();}}
 function dmRestart(){if("speechSynthesis" in window){try{speechSynthesis.cancel();}catch(e){}}dmRun();}
 function openDrive(){
  var m=$("driveModal");if(!m)return;m.classList.remove("hidden");
@@ -2808,6 +2810,15 @@ function openDrive(){
  var supported=("speechSynthesis" in window);
  dmSet("dmProg","");dmSet("dmPrompt",supported?"Tap Start \u2014 then just listen and speak":"Audio isn\u2019t supported on this browser");
  dmSet("dmHint","");dmSet("dmAnswer","");
+ var hp=$("dmHelp");
+ if(hp){
+  var sa=(window.navigator&&window.navigator.standalone===true);
+  var vs=supported?speechSynthesis.getVoices():[];var frOK=vs.some(function(v){return /^fr/i.test(v.lang);});
+  var tips="⚠️ No sound? 1) Flip the side ring switch OFF silent. 2) Turn the volume UP with the side buttons while it plays. 3) Tap a phrase below to test.";
+  if(sa)tips+=" On iPhone, apps opened from the Home Screen can block speech — if it stays silent, open the app in Safari instead.";
+  if(supported&&!frOK)tips+=" For the French accent, add a voice: Settings › Accessibility › Spoken Content › Voices › add Français.";
+  hp.textContent=tips;hp.style.display="";
+ }
  var book=$("dmBook");if(book){book.innerHTML='<div class="muted" style="text-align:center;font-size:13px;margin-bottom:6px">Or tap any phrase to hear it</div>';
   FRPHRASE.forEach(function(ph){var row=document.createElement("div");row.className="dmrow";row.innerHTML='<div style="min-width:0"><div class="fr"></div><div class="en"></div></div><button>\ud83d\udd0a</button>';row.querySelector(".fr").textContent=ph[0];row.querySelector(".en").textContent=ph[2];row.querySelector("button").addEventListener("click",function(){sayFr(ph[0]);});book.appendChild(row);});
  }
