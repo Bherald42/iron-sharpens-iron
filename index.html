@@ -519,6 +519,14 @@ input,button{font-size:16px} /* prevent iOS zoom */
         <button class="bigbtn ghost" id="coveredBtn2">🏟️ Mark practice covered it</button>
       </div>
 
+      <div class="card" style="border-color:rgba(245,197,66,.5)">
+        <div class="plan-head"><h2>🌱 Daily Growth</h2><span class="tag gold" id="growthCount"></span></div>
+        <div class="muted" style="margin-top:4px">Small reps, every day — leader, father, French, speaker. This is how you become them.</div>
+        <div class="vtake" id="frenchPhrase" style="margin-top:8px;line-height:1.7"></div>
+        <div id="growthList"></div>
+        <div class="muted" id="growthStreakLine" style="margin-top:8px;font-size:12.5px"></div>
+      </div>
+
       <div class="card">
         <div class="plan-head"><h2>🥗 Coach's Non-Negotiables</h2><span class="tag">daily</span></div>
         <div class="muted" style="margin-top:4px">Abs are built in the kitchen. Check all five, every day.</div>
@@ -742,6 +750,9 @@ const QUOTES=[
 ["Plans fail for lack of counsel, but with many advisers they succeed.","Proverbs 15:22"],
 ["Don't watch the clock; do what it does. Keep going.","Sam Levenson"]];
 const BIZLEAD=[
+["French phrase a day","Fluency is daily reps. Learn one phrase, say it aloud 5×, use it once today. Consistency beats cramming.","learn French phrase of the day beginner"],
+["Tell it as a story","Facts inform; stories move. Wrap your point in a 20-second story with a turn and a payoff.","how to tell a story that captivates"],
+["The power of the pause","After your key line, stop. Silence makes people lean in and makes you look certain.","power of the pause public speaking"],
 ["Sell value, not price","Buyers only haggle on price when they can't see value. Build the ROI case first — payback, time saved, scrap cut — then the number feels small.","Victor Antonio sell value not price"],
 ["Qualify with MEDDIC","Metrics, Economic buyer, Decision criteria, Decision process, Identify pain, Champion. Name all six or it's not a real deal yet.","MEDDIC sales qualification explained"],
 ["Find your champion","Big deals are won by an insider who wants you to win. Find who benefits personally and arm them to sell for you.","how to build a champion in sales"],
@@ -1081,6 +1092,30 @@ Snacks:[
 ]
 };
 const GROW={
+french:[
+["Learn phrases, not words","Fluency is sentences you can say without thinking. Master whole phrases ('Je voudrais\u2026', 'Est-ce que\u2026') and just swap the ending."],
+["Comprehensible input wins","Watch/listen to French slightly above your level daily \u2014 InnerFrench, Easy French, dubs of shows you know. Your ear leads your mouth."],
+["Speak from day one","Say everything out loud. Narrate your drive in French. Mouth muscles need reps, same as the gym."],
+["Own the question words","qui, que, quoi, o\u00f9, quand, comment, pourquoi, combien, quel, est-ce que \u2014 these unlock half of every conversation."],
+["Shadowing","Play a French sentence, pause, repeat it out loud matching the rhythm. Ten minutes a day builds a real accent."],
+["The 1,000-word core","About 1,000 words cover ~80% of daily French. Learn the frequent ones first, in context \u2014 never from a dictionary."],
+["Label the house","Sticky notes: la porte, le frigo, la fen\u00eatre. You own the nouns you see 50\u00d7 a day."],
+["Count everything in French","Reps, calories, stairs, money. Numbers trip everyone \u2014 drill them until they\u2019re automatic."],
+["Narrate your routine","\u2018Je me l\u00e8ve, je bois un caf\u00e9, je m\u2019entra\u00eene.\u2019 Tie new language to habits you already have."],
+["Mistakes are the method","Fluent people are just comfortable being wrong fast. Say it imperfectly and keep going."]
+],
+storytelling:[
+["The 3-part spine","Every story: a start that sets the stakes, a middle where something changes, an end that lands the point. Cut the rest."],
+["Pixar\u2019s \u2018and then\u2019","Once upon a time\u2026 every day\u2026 until one day\u2026 because of that\u2026 until finally. The tension lives in the turn."],
+["Specific beats general","\u2018A rusty blue bike\u2019 beats \u2018a bike.\u2019 Concrete details make people see it \u2014 and remember it."],
+["Start in the action","Skip the warm-up. Open mid-scene and let the listener catch up. Hook first, context second."],
+["Stakes make them lean in","If nothing\u2019s at risk, it\u2019s a report, not a story. Name what could be won or lost."],
+["Build on one moment","Great stories hang on a single vivid moment. Find it, slow it down, land it."],
+["Vulnerability connects","The flaw, the fear, the mistake \u2014 that\u2019s where people see themselves. Share the struggle, not just the win."],
+["One story, one point","End knowing the single thing you want them to feel or do. Two points means two stories."],
+["Show the change","A story is someone being different at the end than the start. Make the transformation visible."],
+["Practice out loud","Stories are oral. Tell it, don\u2019t write it \u2014 the tenth telling is the good one."]
+],
 sales:[
 ["Sell the business case, not the machine","Capital buyers don't buy features — they buy ROI. Lead with cost-per-part, throughput, scrap reduction and payback period. Make the spreadsheet the hero and the machine the proof."],
 ["Find your champion","In a six-figure deal, one internal advocate sells for you when you're not in the room. Find who wins personally when this purchase succeeds, then arm them with everything they need."],
@@ -1189,7 +1224,7 @@ investing:[
 ["Ignore the noise","Headlines sell fear and hype. Stick to your plan; check the balance rarely."]
 ]
 };
-const GROWCATS=[["leadership","🧭 Leadership"],["speaking","🎤 Speaking"],["business","💼 Business"],["sales","💵 Sales"],["father","👨‍👦 Father"],["faith","✝️ Faith"],["tech","💻 Tech"],["ai","🤖 AI"],["investing","📈 Investing"]];
+const GROWCATS=[["leadership","🧭 Leadership"],["speaking","🎤 Speaking"],["storytelling","📖 Storytelling"],["french","🇫🇷 French"],["business","💼 Business"],["sales","💵 Sales"],["father","👨‍👦 Father"],["faith","✝️ Faith"],["tech","💻 Tech"],["ai","🤖 AI"],["investing","📈 Investing"]];
 var feedCat="all",feedPool=[],feedCount=12;
 const GROWMEDIA=[
 ["leadership","watch","How great leaders inspire action","simon sinek start with why ted talk"],
@@ -1215,7 +1250,16 @@ const GROWMEDIA=[
 ["sales","watch","Capital equipment & long-cycle B2B selling","B2B capital equipment sales strategy long sales cycle"],
 ["sales","watch","Psychology of selling — Brian Tracy","Brian Tracy psychology of selling"],
 ["sales","listen","Sales Gravy — Jeb Blount","Jeb Blount sales gravy prospecting objections"],
-["sales","listen","30 Minutes to President's Club","30 minutes to presidents club sales tactics"]
+["sales","listen","30 Minutes to President's Club","30 minutes to presidents club sales tactics"],
+["storytelling","watch","Tell a great story \u2014 The Moth","the moth storytelling tips how to tell a story"],
+["storytelling","watch","Pixar\u2019s rules of storytelling","pixar rules of storytelling explained"],
+["storytelling","watch","Speak so people want to listen","Julian Treasure how to speak so that people want to listen"],
+["storytelling","listen","The structure of great talks","Nancy Duarte structure of great talks"],
+["french","watch","Learn French \u2014 beginner lesson","learn French for beginners full lesson"],
+["french","watch","InnerFrench \u2014 think in French","InnerFrench intermediate French"],
+["french","watch","Easy French \u2014 real street talk","Easy French street interviews subtitles"],
+["french","listen","Coffee Break French","Coffee Break French podcast"],
+["french","listen","French pronunciation drills","French pronunciation repeat after me practice"]
 ];
 const FEEDCATS=[["all","🔥 For You"],["n_local","📍 Local"],["n_us","🇺🇸 US"],["n_world","🌍 World"],["n_tools","🛠️ Tools"],["n_videos","🎥 Videos"]].concat(GROWCATS);
 const QUICKFOODS=[["Eggs (2)",140],["Chicken breast",280],["Protein shake",160],["Greek yogurt",120],["Banana",105],["Oatmeal bowl",300],["Turkey sandwich",350],["Rice + chicken bowl",550],["Salad + protein",400],["Slice of pizza",290]];
@@ -1248,6 +1292,59 @@ const DNUT=[
 ["🍞 Low carb — skip bread, rice, pasta, sugar","protein + veggies + healthy fats is your proven formula"],
 ["🚫 Zero liquid calories","water and black coffee, that's it"],
 ["👣 Stay moving + water in reach","steps between workouts, water before snacks"]];
+const FRPHRASE=[
+["Bonjour, comment ça va ?","bon-ZHOOR, kuh-moñ sah VAH","Hello, how are you?"],
+["Je voudrais un café, s'il vous plaît.","zhuh voo-DREH uñ ka-FAY, seel voo PLEH","I'd like a coffee, please."],
+["Comment dit-on ça en français ?","kuh-moñ dee-TOÑ sah oñ froñ-SEH","How do you say that in French?"],
+["Je ne comprends pas, répétez s'il vous plaît.","zhuh nuh koñ-PROÑ pah, ray-pay-TAY","I don't understand, please repeat."],
+["Qu'est-ce que tu en penses ?","kess-kuh tü oñ POÑSS","What do you think?"],
+["On y va !","oñ nee VAH","Let's go!"],
+["Je suis d'accord avec toi.","zhuh swee da-KOR a-vek TWAH","I agree with you."],
+["Peux-tu m'aider, s'il te plaît ?","puh-tü meh-DAY, seel tuh PLEH","Can you help me, please?"],
+["C'était une bonne journée.","say-TEH ün bun zhoor-NAY","It was a good day."],
+["Je travaille là-dessus.","zhuh tra-VYE lah-duh-SÜ","I'm working on it."],
+["Quel est le prochain pas ?","kell eh luh pro-SHAÑ PAH","What's the next step?"],
+["Prenons une décision.","pruh-NOÑ ün day-see-ZYOÑ","Let's make a decision."],
+["Raconte-moi ton histoire.","ra-KOÑT-mwah toñ nee-STWAR","Tell me your story."],
+["Je suis fier de toi.","zhuh swee fee-AIR duh TWAH","I'm proud of you."],
+["Tu as bien joué aujourd'hui.","tü ah byañ zhoo-AY oh-zhoor-DWEE","You played well today."],
+["Parlons affaires.","par-LOÑ za-FAIR","Let's talk business."],
+["Je reviens tout de suite.","zhuh ruh-VYAÑ too duh SWEET","I'll be right back."],
+["Merci beaucoup, bonne journée !","mair-SEE bo-KOO, bun zhoor-NAY","Thank you very much, have a good day!"],
+["Qu'est-ce qu'on mange ce soir ?","kess-koñ MOÑZH suh SWAR","What are we eating tonight?"],
+["Chaque jour, un peu mieux.","shak ZHOOR, uñ puh MYUH","Every day, a little better."]
+];
+const GQUESTS={
+leader:[
+"Ask your wife or a teammate: \u2018What do you need from me today?\u2019 \u2014 then deliver it.",
+"Catch someone doing something right and tell them exactly what and why it mattered.",
+"Before reacting to a problem, ask one clarifying question first.",
+"Delegate one task you\u2019d normally keep \u2014 hand off the decision, not just the work.",
+"Own one mistake out loud today: \u2018That\u2019s on me \u2014 here\u2019s my fix.\u2019",
+"Have the one conversation you\u2019ve been avoiding. Kind and direct.",
+"Make one decision you\u2019ve been sitting on. Momentum is leadership.",
+"End the day naming one win for the team and one thing you\u2019ll do better."
+],
+father:[
+"Give Isaac 10 minutes fully present \u2014 phone in the other room.",
+"Ask Isaac one real question about his day, then just listen. No fixing.",
+"Teach Isaac one small skill \u2014 praise the effort, not the talent.",
+"Tell Isaac one specific thing you\u2019re proud of \u2014 name the behavior.",
+"Let Isaac see you stay calm under frustration. Narrate it: \u2018I\u2019m frustrated, so I\u2019m going to breathe.\u2019",
+"Do one thing Isaac\u2019s way today \u2014 his game, his rules, zero coaching.",
+"Read the Word or pray together before bed.",
+"If you were short with him, say sorry first. Repair teaches more than being perfect."
+],
+present:[
+"Tell one story today with a beginning, a turn, and a payoff.",
+"Record a 60-sec voice memo explaining an idea. Listen back \u2014 hunt your filler words.",
+"Open your next point with a one-line story or a question, not a fact.",
+"Practice the pause: after your key sentence, count \u2018one-two\u2019 in silence.",
+"Swap one abstraction for a concrete image people can picture.",
+"Say a thought out loud as: situation \u2192 turning point \u2192 what it taught you.",
+"Watch 5 min of a great speaker and steal exactly one move.",
+"Cut your main message to one sentence. If you can\u2019t, you\u2019re not clear yet."
+]};
 
 const FOODS=[
 ["Chicken breast","6 oz grilled",280,52,0,"g",""],["Chicken thigh","1 thigh",180,22,0,"g",""],["Rotisserie chicken","1/4 bird",300,35,0,"g",""],["Fried chicken breast","1 piece",390,35,0,"r",""],["Chicken nuggets","10 pc",410,23,1,"r",""],["Grilled chicken salad","full salad",450,35,6,"g","veg"],
@@ -1790,6 +1887,38 @@ function renderDad(){
  if(tab==="grow")renderDadGrow();
  if(tab==="cal")renderCal("dad");
 }
+function gqPick(arr){return arr[doy()%arr.length];}
+function gqKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function growthStreak(){
+ var h=state.dad.history;var n=0;var d=new Date();
+ var k0=gqKey(d);if(!(h[k0]&&h[k0].q&&h[k0].q.length>=3))d.setDate(d.getDate()-1);
+ for(var i=0;i<400;i++){var day=h[gqKey(d)];if(day&&day.q&&day.q.length>=3){n++;d.setDate(d.getDate()-1);}else break;}
+ return n;
+}
+function renderGrowthQuests(e){
+ if(!$("growthList"))return;
+ if(!e.q)e.q=[];
+ var ph=FRPHRASE[doy()%FRPHRASE.length];
+ $("frenchPhrase").innerHTML="\ud83c\uddeb\ud83c\uddf7 <b>Phrase du jour:</b> \u201c"+ph[0]+"\u201d<br><span style=\"color:var(--muted)\">("+ph[1]+") \u2014 "+ph[2]+"</span>";
+ var quests=[
+  ["\ud83d\udc51 Leader",gqPick(GQUESTS.leader)],
+  ["\ud83d\udc68\u200d\ud83d\udc66 Father",gqPick(GQUESTS.father)],
+  ["\ud83c\udfa4 Speak & Story",gqPick(GQUESTS.present)],
+  ["\ud83c\uddeb\ud83c\uddf7 French","Say today\u2019s phrase out loud 5\u00d7 and use it once: \u201c"+ph[0]+"\u201d"]
+ ];
+ var box=$("growthList");box.innerHTML="";
+ quests.forEach(function(q,i){
+  var done=e.q.indexOf(i)>=0;
+  var el=document.createElement("div");el.className="drill"+(done?" done":"");
+  el.innerHTML='<div class="box">'+(done?"\u2713":"")+'</div><div class="txt"><div class="name"></div><div class="reps"></div></div>';
+  el.querySelector(".name").textContent=q[0];el.querySelector(".reps").textContent=q[1];
+  el.addEventListener("click",function(){var idx=e.q.indexOf(i);if(idx>=0)e.q.splice(idx,1);else{e.q.push(i);if(e.q.length===quests.length)toast("All four growth reps done. That\u2019s how you become him. \ud83c\udf31");}scheduleSave();render();});
+  box.appendChild(el);
+ });
+ $("growthCount").textContent=e.q.length+"/"+quests.length+" today";
+ var sN=growthStreak();
+ $("growthStreakLine").textContent=sN>0?("\ud83d\udd25 "+sN+"-day growth streak \u2014 small reps, compounding."):"Check off at least 3 a day to start a growth streak.";
+}
 function renderDadToday(){
  const plan=dadPlanToday();const e=dDay();const wk=weekNum();
  $("introD").classList.toggle("hidden",!!state.dad.intro);
@@ -1834,6 +1963,7 @@ function renderDadToday(){
  $("cruiseLine").textContent=toGo>0?("Lose weight to 175 first, then chase a sub-3 marathon (~6:50/mi) at the Flying Pig 4-Way next May. "+toGo+" lb to go — low-carb + daily cardio is your formula, and every pound you drop is free speed. Aim ~1–2 lb/week while the base builds."):("🎉 At 175! Now it's all about the 4-Way — keep building those long run/walks.");
  $("coachMsgD").textContent="🎙️ Coach: "+COACHD[doy()%COACHD.length];
  renderAdaptToday(e);
+ renderGrowthQuests(e);
  const nl2=$("dNutList");nl2.innerHTML="";
  DNUT.forEach((f,i)=>{
   const done=e.nut.includes(i);
