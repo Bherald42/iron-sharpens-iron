@@ -283,6 +283,10 @@ svg.chart{width:100%;height:150px;margin-top:10px}
 .gchip b{display:block;font-size:16px;color:var(--gold);line-height:1.2}
 .gchip.off b{color:var(--muted)}
 .gchip span{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
+#noteInput{width:100%;box-sizing:border-box;min-height:68px;border:1px solid var(--line);background:#12100B;color:var(--ink);border-radius:12px;padding:12px;font-family:'Nunito';font-weight:600;font-size:15px;margin-top:8px;resize:vertical}
+.noterow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:8px}
+.noterow .ntxt{font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;flex:1}
+.noterow .nx{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;flex:none;padding:0 2px}
 .scanhead{display:flex;justify-content:space-between;align-items:center;max-width:420px;margin:0 auto;width:100%}
 #scanBox{width:100%;max-width:420px;margin:16px auto 0;border-radius:16px;overflow:hidden;background:#12100B;min-height:120px}
 #scanBox video{border-radius:16px}
@@ -672,13 +676,22 @@ input,button{font-size:16px} /* prevent iOS zoom */
     </section>
 
     <section id="d-grow" class="hidden">
-      <div class="card" style="border-color:rgba(245,197,66,.5)">
-        <div class="plan-head"><h2>🌱 Grow Today</h2><span class="tag gold">daily</span></div>
-        <div class="muted" id="growFocus" style="margin-top:6px;line-height:1.6"></div>
+      <div class="muted" style="margin-top:14px;font-weight:800;letter-spacing:.4px;font-size:12.5px">YOUR FOCUS</div>
+      <div class="growchips" id="growFocusChips" style="margin-top:6px"></div>
+      <div class="card" id="focusCard" style="border-color:rgba(245,197,66,.5)">
+        <div class="plan-head"><h2 id="focusTitle">🎤 Public Speaking</h2><span class="tag gold" id="focusTag"></span></div>
+        <div id="focusBody" style="margin-top:8px"></div>
+      </div>
+      <div class="card coll" id="cardNotes" data-open="1">
+        <div class="plan-head"><h2>📝 Notes</h2><span class="tag">Duolingo · talks · ideas</span></div>
+        <div class="muted" style="margin-top:4px">Jot a new French word, a line from a great talk, a leadership idea — it stays saved.</div>
+        <textarea id="noteInput" placeholder="e.g. « la réunion » = the meeting · or a story hook that landed…" maxlength="500"></textarea>
+        <button class="bigbtn" id="noteSave" style="margin-top:8px">Save note</button>
+        <div id="noteList"></div>
       </div>
       <div class="card">
-        <div class="plan-head"><h2>📚 Learning Feed</h2><span class="tag">keep scrolling</span></div>
-        <div class="muted" style="margin-top:4px">Scroll to learn instead of scrolling shorts. Growth lessons + live, source-diverse news: 📍 Local · 🇺🇸 US · 🌍 World · 🛠️ Tools · 🎥 Videos. Tap a chip; every story shows its source so you can judge for yourself.</div>
+        <div class="plan-head"><h2>📲 Scroll to Grow</h2><span class="tag">your feed, not theirs</span></div>
+        <div class="muted" style="margin-top:4px">Scroll this instead of Instagram — speaking, leadership, French, stories, and source-diverse news. Every story shows its source.</div>
         <div class="growchips" id="growChips"></div>
         <div id="growList" style="margin-top:6px"></div>
         <button class="bigbtn ghost" id="growMore" style="margin-top:12px">Load more ↓</button>
@@ -1273,6 +1286,7 @@ investing:[
 };
 const GROWCATS=[["leadership","🧭 Leadership"],["speaking","🎤 Speaking"],["storytelling","📖 Storytelling"],["french","🇫🇷 French"],["business","💼 Business"],["sales","💵 Sales"],["father","👨‍👦 Father"],["faith","✝️ Faith"],["tech","💻 Tech"],["ai","🤖 AI"],["investing","📈 Investing"]];
 var feedCat="all",feedPool=[],feedCount=12;
+var growFocusSel="speaking",growAnother={speaking:0,leadership:0,french:0};
 const GROWMEDIA=[
 ["leadership","watch","How great leaders inspire action","simon sinek start with why ted talk"],
 ["leadership","listen","Leadership habits — podcast","leadership podcast clips"],
@@ -2586,11 +2600,71 @@ function renderFeed(){
  box.innerHTML="";var show=Math.min(feedCount,feedPool.length);
  for(var i=0;i<show;i++)box.appendChild(feedCard(feedPool[i]));
 }
+function gEsc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function renderGrowFocusChips(){
+ var box=$("growFocusChips");if(!box)return;box.innerHTML="";
+ [["speaking","🎤 Speaking"],["leadership","🧭 Leadership"],["french","🇫🇷 French"]].forEach(function(f){
+  var b=document.createElement("button");b.className=(growFocusSel===f[0]?"on":"");b.textContent=f[1];
+  b.addEventListener("click",function(){growFocusSel=f[0];renderGrowFocusChips();renderFocusCard();});box.appendChild(b);
+ });
+}
+function renderFocusCard(){
+ var fb=$("focusBody");if(!fb)return;var ft=$("focusTitle"),ftag=$("focusTag");
+ if(growFocusSel==="french"){
+  var ph=FRPHRASE[(doy()+(growAnother.french||0))%FRPHRASE.length];
+  ft.textContent="🇫🇷 French";ftag.textContent="fluency";
+  fb.innerHTML='<div class="vtake" style="font-size:20px;font-weight:800;line-height:1.3">\u201c'+gEsc(ph[0])+'\u201d</div>'
+   +'<div class="muted" style="margin-top:4px">('+gEsc(ph[1])+') \u2014 '+gEsc(ph[2])+'</div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+   +'<button class="bigbtn ghost" id="fcHear" style="margin:0;flex:1;min-width:92px">🔊 Hear</button>'
+   +'<button class="bigbtn" id="fcDrive" style="margin:0;flex:1.3;min-width:120px">🚗 Drive Mode</button>'
+   +'<a class="bigbtn ghost" href="https://www.duolingo.com/learn" target="_blank" rel="noopener" style="margin:0;flex:1;min-width:92px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">🦉 Duolingo</a>'
+   +'</div>'
+   +'<div class="muted" style="margin-top:12px">🎯 Today: say it out loud 5\u00d7 and use it once. New words from Duolingo \u2192 drop them in Notes below.</div>'
+   +'<button class="mini" id="fcAnother" style="margin-top:10px">Another phrase →</button>';
+  $("fcHear").addEventListener("click",function(){sayFr(ph[0]);});
+  $("fcDrive").addEventListener("click",openDrive);
+  $("fcAnother").addEventListener("click",function(){growAnother.french=(growAnother.french||0)+1;renderFocusCard();});
+ }else if(growFocusSel==="leadership"){
+  var lp=GROW.leadership;var off=growAnother.leadership||0;var it=lp[(doy()+off)%lp.length];
+  var act=GQUESTS.leader[(doy()+off)%GQUESTS.leader.length];
+  ft.textContent="🧭 Leadership";ftag.textContent="home + business";
+  fb.innerHTML='<div class="vtake" style="font-weight:800">'+gEsc(it[0])+'</div>'
+   +'<div class="muted" style="margin-top:4px;line-height:1.6">'+gEsc(it[1])+'</div>'
+   +'<div class="muted" style="margin-top:12px"><b style="color:var(--gold)">Today\u2019s rep:</b> '+gEsc(act)+'</div>'
+   +'<div class="badges" style="margin-top:12px"><a class="mini vid" target="_blank" rel="noopener" href="'+yt("leadership skills "+it[0])+'">▶ 5-min lesson</a></div>'
+   +'<button class="mini" id="fcAnother" style="margin-top:10px">Another →</button>';
+  $("fcAnother").addEventListener("click",function(){growAnother.leadership=(growAnother.leadership||0)+1;renderFocusCard();});
+ }else{
+  var sp=GROW.speaking.concat(GROW.storytelling);var o2=growAnother.speaking||0;var it2=sp[(doy()+o2)%sp.length];
+  var drill=GQUESTS.present[(doy()+o2)%GQUESTS.present.length];
+  ft.textContent="🎤 Public Speaking";ftag.textContent="speak + tell stories";
+  fb.innerHTML='<div class="vtake" style="font-weight:800">'+gEsc(it2[0])+'</div>'
+   +'<div class="muted" style="margin-top:4px;line-height:1.6">'+gEsc(it2[1])+'</div>'
+   +'<div class="muted" style="margin-top:12px"><b style="color:var(--gold)">Today\u2019s drill:</b> '+gEsc(drill)+'</div>'
+   +'<div class="badges" style="margin-top:12px"><a class="mini vid" target="_blank" rel="noopener" href="'+yt("public speaking "+it2[0])+'">▶ 5-min lesson</a></div>'
+   +'<button class="mini" id="fcAnother" style="margin-top:10px">Another →</button>';
+  $("fcAnother").addEventListener("click",function(){growAnother.speaking=(growAnother.speaking||0)+1;renderFocusCard();});
+ }
+}
+function renderNotes(){
+ var box=$("noteList");if(!box)return;var notes=state.dad.notes||(state.dad.notes=[]);
+ box.innerHTML="";
+ if(!notes.length){box.innerHTML='<div class="muted" style="margin-top:10px;font-size:13px">No notes yet — jot a French word, a talk takeaway, or a leadership idea.</div>';return;}
+ notes.forEach(function(n,i){var el=document.createElement("div");el.className="noterow";el.innerHTML='<div class="ntxt"></div><button class="nx">✕</button>';el.querySelector(".ntxt").textContent=n.t;el.querySelector(".nx").addEventListener("click",function(){notes.splice(i,1);scheduleSave();renderNotes();});box.appendChild(el);});
+}
+var GROWFEED_ORDER=["all","speaking","leadership","storytelling","french","n_local","n_us","n_world","n_tools","n_videos","business","sales","father","faith","tech","ai","investing"];
+function renderGrowFeedChips(){
+ var ch=$("growChips");if(!ch)return;var byKey={};FEEDCATS.forEach(function(g){byKey[g[0]]=g;});
+ ch.innerHTML="";
+ GROWFEED_ORDER.forEach(function(k){var g=byKey[k];if(!g)return;var b=document.createElement("button");b.className=(feedCat===g[0]?"on":"");b.textContent=g[1];b.addEventListener("click",function(){feedCat=g[0];feedPool=gshuffle(feedItems(feedCat));feedCount=12;renderGrowFeedChips();renderFeed();});ch.appendChild(b);});
+}
 function renderDadGrow(){
- var flat=[];Object.keys(GROW).forEach(function(c){GROW[c].forEach(function(it){flat.push([c,it]);});});
- var pick=flat[doy()%flat.length];var fe=$("growFocus");
- if(fe){var c=pick[0],it=pick[1];if(c==="faith")fe.textContent="✝️ "+catLabel(c)+" · "+it[0]+" — “"+it[1]+"” 💡 "+it[2];else fe.textContent="⭐ "+catLabel(c)+" · "+it[0]+" — "+it[1];}
- var ch=$("growChips");if(ch){ch.innerHTML="";FEEDCATS.forEach(function(g){var b=document.createElement("button");b.className=(feedCat===g[0]?"on":"");b.textContent=g[1];b.addEventListener("click",function(){feedCat=g[0];feedPool=gshuffle(feedItems(feedCat));feedCount=12;renderFeed();});ch.appendChild(b);});}
+ renderGrowFocusChips();
+ renderFocusCard();
+ renderNotes();
+ var ns=$("noteSave");if(ns)ns.onclick=function(){var el=$("noteInput");var t=(el&&el.value||"").trim();if(!t){toast("Type a note first");return;}var notes=state.dad.notes||(state.dad.notes=[]);notes.unshift({t:t,at:Date.now()});if(notes.length>200)notes.pop();el.value="";scheduleSave();renderNotes();toast("Note saved ✓");};
+ renderGrowFeedChips();
  feedPool=gshuffle(feedItems(feedCat));feedCount=12;renderFeed();
 }
 function renderDadPlan(){
