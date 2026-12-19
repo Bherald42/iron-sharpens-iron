@@ -1038,11 +1038,10 @@ function dadPlan(dow,wk){
   ["DB curl",sN+" × 10–12","Slow and controlled — no swinging."],
   ["Leg raises + bicycle crunch",sN+" × 10 raises + 20 bicycles","Lower back flat — carves the lower abs."],
   ["Easy bike or walk finisher","10 min","Extra fat-burn at an easy pace."]]};}
- if(key==="run"){const r=dl?4:Math.min(8,4+Math.floor(wk/2));
-  return{t:pre+"Easy Aerobic Run",tag:"🏃 Easy Miles (the 80%)",sub:"Week "+wk+" · 80% of a sub-3 marathon is built at easy, conversational pace. Run/walk now — it turns into easy running as the weight drops.",d:[
+ if(key==="run"){var rw=runWeek();var jog=Math.min(4,1+Math.floor((rw-1)/2));var reps=dl?4:Math.min(8,5+Math.floor(rw/2));
+  return{t:pre+"Easy Run/Walk",tag:"🏃 Build the Base",sub:"Run/walk week "+rw+" · you're building the engine from scratch, easy pace only. Jog slow enough to talk; walk whenever you need — that IS the method. It turns into continuous running as the weight drops.",d:[
   ["Warm-up walk","5 min brisk",""],
-  ["Easy run/walk",r+" × 2 min easy jog / 1–2 min walk","Easy = you could hold a full conversation. Keep it genuinely easy."],
-  ["Strides","6 × 20 sec relaxed-fast / walk back","Light, smooth turnover to prime speed — not a sprint."],
+  ["Run/walk intervals",reps+" × "+jog+" min easy jog / 90 sec walk","Easy = full conversation. Gasping? Slow the jog or walk longer — no shame, that's how beginners become runners."],
   ["Core finisher","2 rounds: 15 crunches, 12 leg raises, 30-sec plank","Low carb + cardio — your proven combo."],
   ["Cool-down","5 min walk + stretch",""]]};}
  if(key==="bike"){const st=dl?3:Math.min(6,4+Math.floor(wk/2)),m=wk>=4?4:3;
@@ -1051,10 +1050,10 @@ function dadPlan(dow,wk){
   ["Intervals",st+" × "+m+" min strong / 2 min easy","Strong but smooth — legs working, posture tall."],
   ["Core circuit","2 rounds: 15 crunches, 12 leg raises, 30-sec plank",""],
   ["Cool-down","5 min easy spin",""]]};}
- if(key==="runtempo"){const m=dl?8:Math.min(30,8+wk*2);
-  return{t:pre+"Tempo · Sub-3 Pace",tag:"🏃 Threshold",sub:"Week "+wk+" · the hard day that builds sub-3 fitness. Goal marathon pace is ~6:50/mi (2:59:59) — grow the time you can hold near it. Fast incline walk counts while you build.",d:[
-  ["Warm-up","10 min easy jog/walk",""],
-  ["Tempo at goal effort",m+" min comfortably hard (toward 6:50/mi as you lean out)","Threshold = hard but controlled, a word at a time. Add minutes weekly."],
+ if(key==="runtempo"){var rw2=runWeek();var jr=Math.min(5,2+Math.floor(rw2/2));var reps2=dl?4:Math.min(6,4+Math.floor(rw2/3));
+  return{t:pre+"Build Day · A Little Harder",tag:"🏃 Effort, not pace",sub:"Week "+rw2+" · the one slightly-harder run of the week — by EFFORT, not pace. Push the jogs to 'comfortably hard', never a sprint. Real goal-pace work waits until you can run 3 miles non-stop and you're lighter. No pace targets yet — just show up.",d:[
+  ["Warm-up","8–10 min easy jog/walk",""],
+  ["Harder run/walk",reps2+" × "+jr+" min comfortably hard / 2 min easy walk","Comfortably hard = a few words, not a full sentence. Incline walk counts if the legs need it."],
   ["Core finisher","2 rounds: 20 crunches + 30-sec side plank each side",""],
   ["Cool-down","5 min + stretch",""]]};}
  if(key==="recover"){
@@ -1063,9 +1062,9 @@ function dadPlan(dow,wk){
   ["Full-body mobility","10 min — hips, hamstrings, calves, back","Happy joints = consistent running."],
   ["Light core","2 rounds: 12 crunches, 20-sec plank","Keep the daily ab habit alive."]]};}
  // longrun (Sat) — the marathon builder
- const m=dl?Math.round(Math.min(150,45+(wk-1)*8)*0.6):Math.min(150,45+(wk-1)*8);
- return{t:pre+"Long Run · Marathon Builder",tag:"🐷 The Big One",sub:"Week "+wk+" · the cornerstone of a sub-3 marathon — time on feet building toward 20 miles. Run/walk now; later the final miles come down toward 6:50/mi goal pace.",d:[
- ["Long run/walk",m+" min steady (jog 3–4 min / walk 1, repeat)","Conversational most of the way. Distance first; goal-pace finishes come later."],
+ var rw3=runWeek();const m=dl?Math.round(Math.min(90,30+(rw3-1)*5)*0.6):Math.min(90,30+(rw3-1)*5);
+ return{t:pre+"Long Day · Time on Feet",tag:"🐷 The Weekly Long One",sub:"Run/walk week "+rw3+" · the most important run of the week — just easy time on your feet. Run/walk the whole thing; walk as much as you need. Distance and continuous running come gradually, and every week here builds toward the Pig.",d:[
+ ["Long run/walk",m+" min easy (jog 2–3 min / walk 1–2, repeat)","Conversational the whole way. Finishing the time is the win — walk breaks are part of the plan."],
  ["Core circuit","3 rounds: 15 crunches, 12 leg raises, 30-sec plank",""],
  ["Stretch hips + calves + back","5–8 min",""]]};
 }
@@ -1108,7 +1107,7 @@ function dadPlanToday(){
 }
 
 const PATH=[["Start line","Move every day + low carb"],["First 10 lbs down","The hardest part is behind you"],["Halfway to 175","Clothes fit different, energy climbs"],["Hit 175 lbs","Goal weight — then carve the abs"],["Six-pack visible","A few lbs leaner — the abs show"],["Sub-3 Marathon 🐷","26.2 at the Flying Pig 4-Way · 2:59:59 goal"]];
-const PUSH=[["2026-12-01",215],["2026-12-15",205]];  // short-term dated push, then controlled loss to 175
+const PUSH=[["2027-01-19",223],["2027-02-16",215]];  // refreshed near-term targets from ~230; then controlled loss to 175
 const RACES=[
 ["Flying Pig 4-Way ⭐ your goal","Cincinnati · Sat May 1: 5K 7am + 10K 9am · Sun May 2: full marathon","Challenge"],
 ["Flying Pig Marathon & Half","Cincinnati · typically early May","Marathon / Half"],
@@ -1445,7 +1444,7 @@ var offTimer=null,offSeq=0,offCache={};
 /* ============ STATE ============ */
 let state={
  isaac:{aura:0,bestStreak:0,history:{},goals:JSON.parse(JSON.stringify(DGOALS)),trophies:[]},
- dad:{history:{},weights:[{d:baseKey(),w:227}],food:{},calTarget:2000,races:[],phase:0,bestStreak:0}
+ dad:{history:{},weights:[{d:baseKey(),w:230}],food:{},calTarget:2000,races:[],phase:0,bestStreak:0,runStart:Date.now()}
 };
 let profile=null, fdb=null, fdoc=null, saveTimer=null, lastT=0;
 
@@ -1454,6 +1453,7 @@ function baseKey(){return todayKey();}
 function doy(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);}
 function ydayKey(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");}
 function weekNum(){const st=new Date((state.start||todayKey())+"T00:00:00");return Math.max(1,Math.floor((new Date()-st)/604800000)+1);}
+function runWeek(){var rs=state.dad&&state.dad.runStart?state.dad.runStart:Date.now();return Math.max(1,Math.floor((Date.now()-rs)/604800000)+1);}
 function weekNumFor(d){const st=new Date((state.start||todayKey())+"T00:00:00");return Math.max(1,Math.floor((d-st)/604800000)+1);}
 function iDay(){const k=todayKey();const h=state.isaac.history;if(!h[k])h[k]={m1:[],m2:[],word:false,learn:false,auraV:false,night:[],covered:false,fuel:[],bonus:false};const d=h[k];if(!d.m1)d.m1=[];if(!d.m2)d.m2=[];if(!d.night)d.night=[];if(!d.fuel)d.fuel=[];if(d.energy===undefined)d.energy=0;if(d.code===undefined)d.code=false;return d;}
 function dDay(){const k=todayKey();const h=state.dad.history;if(!h[k])h[k]={w:[],done:false,nut:[],energy:0,sore:0};const d=h[k];if(!d.w)d.w=[];if(!d.nut)d.nut=[];if(d.energy===undefined)d.energy=0;if(d.sore===undefined)d.sore=0;return d;}
@@ -1478,7 +1478,7 @@ function fix(s){
  i.goals=Array.isArray(i.goals)?i.goals:JSON.parse(JSON.stringify(DGOALS));
  i.trophies=Array.isArray(i.trophies)?i.trophies:[];
  d.history=d.history&&typeof d.history==="object"?d.history:{};
- d.weights=Array.isArray(d.weights)&&d.weights.length?d.weights:[{d:baseKey(),w:227}];
+ d.weights=Array.isArray(d.weights)&&d.weights.length?d.weights:[{d:baseKey(),w:230}];if(!d.runStart)d.runStart=Date.now();
  d.food=d.food&&typeof d.food==="object"?d.food:{};
  d.calTarget=Number(d.calTarget)||2000;
  d.goalRate=Number(d.goalRate)||1.5;
@@ -1538,7 +1538,7 @@ function buildNav(){
 /* ============ RENDER ============ */
 function pjFmtDate(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}
 function pjCalc(){
- var w=state.dad.weights;var cur=(w&&w.length)?Number(w[w.length-1].w):227;
+ var w=state.dad.weights;var cur=(w&&w.length)?Number(w[w.length-1].w):230;
  var rate=Number(state.dad.goalRate)||1.5;
  var toGo=Math.max(0,Math.round((cur-175)*10)/10);
  var estMaint=Math.round(cur*14/10)*10;
@@ -1567,7 +1567,7 @@ function renderProjection(){
  $("pjApplied").textContent="Rough est. maintenance ~"+c.estMaint+" cal/day → this pace sets a "+c.target+" cal/day target. (Tap ‘Set my targets’ to apply.)";
 }
 function pushCalc(){
- var w=state.dad.weights;var cur=(w&&w.length)?Number(w[w.length-1].w):227;
+ var w=state.dad.weights;var cur=(w&&w.length)?Number(w[w.length-1].w):230;
  var estMaint=Math.round(cur*14/10)*10;
  var today=new Date();today.setHours(0,0,0,0);
  var legs=PUSH.map(function(m){
@@ -1890,7 +1890,7 @@ async function askCoach(p){
   const sm=await window.claude.use("sample");
   if(sm){
    const r=await sm("You are the head coach of an elite sports performance facility — part nutritionist, endurance coach, QB coach, strength coach and life coach. "+(p==="dad"
-    ?"Your athlete: adult male, currently heavy, losing weight to get lean — near-term goal 175 lb with a visible six-pack, and building toward a sub-3 marathon (~6:50/mi) at the Flying Pig 4-Way (5K + 10K + full marathon) next May. His proven approach is LOW-CARB eating + cardio. Home gear only: 25 lb dumbbells, a treadmill and a bike; he trains something every day. Reply UNDER 110 words, direct and warm, second person: 1) one-line read on his week, 2) two specific adjustments for tomorrow's workout using only that gear, 3) one low-carb nutrition cue for a steady deficit with high protein. Never suggest under 1700 calories/day or extreme methods. Close with one mindset line — he is also modeling discipline for his 8-year-old son who trains with him. Respect easy-days-easy / hard-days-hard and the every-4th-week deload."
+    ?"Your athlete: adult male, ~230 lb, losing weight to get lean — near-term goal 175 lb with a visible six-pack, long-game the Flying Pig 4-Way (5K + 10K + full marathon) next May and eventually a sub-3 marathon. IMPORTANT reality: he is a true BEGINNER runner — he can barely run a mile without stopping, ~10 min/mile. So prescribe run/WALK by effort, never fast tempo or goal-pace targets yet; build the base and let the weight drop first. His proven approach is LOW-CARB eating + cardio. Home gear only: 25 lb dumbbells, a treadmill and a bike; he trains something every day. Reply UNDER 110 words, direct and warm, second person: 1) one-line read on his week, 2) two specific, beginner-appropriate adjustments for tomorrow using only that gear, 3) one low-carb nutrition cue for a steady deficit with high protein. Never suggest under 1700 calories/day or extreme methods, and never prescribe paces he can't hold. Close with one mindset line — he is also modeling discipline for his 8-year-old son who trains with him. Respect easy-days-easy / hard-days-hard and the every-4th-week deload."
     :"Your athlete: an 8-year-old boy training to be a starting QB, basketball in season. Reply UNDER 80 words, super encouraging and fun, second person, ZERO diet or weight talk: 1) hype his effort, 2) one focus for tomorrow, 3) one confidence or leadership challenge. Channel the calm-swagger Dart aura: composed under pressure, confident body language, lifts his teammates.")
     +" His data: "+JSON.stringify(data),{cache:false});
    text=r&&r.text?r.text.trim():"";
@@ -1939,7 +1939,7 @@ function renderDad(){
  const ws=state.dad.weights;const last=ws[ws.length-1];
  if(state.dad.autoAdjust!==false){var _ae=adaptEngine();if(_ae.status!=="nodata"&&_ae.target&&state.dad.calTarget!==_ae.target){state.dad.calTarget=_ae.target;scheduleSave();}}
  $("dWeight").textContent=last?last.w:"—";
- $("dLost").textContent=Math.max(0,Math.round((227-(last?last.w:227))*10)/10);
+ $("dLost").textContent=Math.max(0,Math.round((230-(last?last.w:230))*10)/10);
  const st=streak(dActive);if(st>state.dad.bestStreak)state.dad.bestStreak=st;
  $("dStreak").textContent=st;
  if(tab==="today")renderDadToday();
@@ -1996,7 +1996,7 @@ function renderDadToday(){
    const idx=e.w.indexOf(i);
    if(idx>=0)e.w.splice(idx,1);else e.w.push(i);
    e.done=e.w.length===plan.d.length;
-   if(e.done)toast("Workout done. 227 → 170 happens like this. 💪");
+   if(e.done)toast("Workout done. 230 → 175 happens like this. 💪");
    scheduleSave();render();
   });
   list.appendChild(el);
@@ -2670,7 +2670,7 @@ function renderDadGrow(){
 function renderDadPlan(){
  renderPush();
  renderProjection();
- var _c=(state.dad.weights&&state.dad.weights.length)?Number(state.dad.weights[state.dad.weights.length-1].w):227;
+ var _c=(state.dad.weights&&state.dad.weights.length)?Number(state.dad.weights[state.dad.weights.length-1].w):230;
  var _r=Number(state.dad.goalRate)||1.5;
  const pl=$("pathList");pl.innerHTML="";
  PATH.forEach((p,i)=>{
