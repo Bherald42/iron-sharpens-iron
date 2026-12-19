@@ -663,6 +663,11 @@ input,button{font-size:16px} /* prevent iOS zoom */
         <div class="muted" style="margin-top:4px">Dates projected from your weigh-in + the pace slider above. Tap a phase to mark where you are.</div>
         <div class="path" id="pathList"></div>
       </div>
+      <div class="card">
+        <h2>🏃 Run Journey</h2>
+        <div class="muted" style="margin-top:4px">From “can’t run a mile” to the start line. Tap the level you’re at — this tracks your running, separate from your weight.</div>
+        <div class="path" id="runPathList"></div>
+      </div>
       <div class="card coll" id="cardResearchPlan" data-open="0">
         <div class="plan-head"><h2>📚 Built on the research</h2></div>
         <div class="muted" style="margin-top:6px;line-height:1.7"><b style="color:var(--gold)">80/20 polarized training</b> (Dr. Stephen Seiler): ~80% of endurance work stays easy and conversational, ~20% goes truly hard. The gray zone in between is where progress dies — so your easy days are deliberately easy and your interval/tempo days are the only hard ones.<br><br><b style="color:var(--gold)">Fat loss that keeps muscle</b>: research on resistance-trained people supports losing ~0.5–1% of bodyweight per week with high protein (~0.7–1 g per lb — 160–180 g for you, split across 3–5 meals) plus lifting. That combo is what protects lean mass while the fat leaves — which is exactly what makes 175 look like a six-pack.<br><br><b style="color:var(--gold)">Progressive overload + deloads</b>: volume climbs for 3 weeks, then every 4th week backs off so your body absorbs the work. Strength uses double progression — with fixed 25 lb dumbbells, own the top of the rep range, then add a rep or slow the tempo.<br><br><b style="color:var(--gold)">Sub-3 marathon reality</b>: 2:59:59 is ~6:50/mile for 26.2 — an elite-amateur goal reached in phases. Drop the weight first (it’s huge free speed — very roughly a couple seconds per mile for every pound lost), build an easy aerobic base, then layer tempo and long runs. Getting to a lean racing weight is the single biggest lever you have.<br><br><b style="color:var(--gold)">Isaac's plan — NSCA youth guidelines</b>: kids ready for sports (around age 7–8) are ready for supervised, form-first, bodyweight strength training, and it benefits bone and long-term athleticism. His engine: movement variety, low reps, fun over max effort, never maxing out.</div>
@@ -1107,6 +1112,13 @@ function dadPlanToday(){
 }
 
 const PATH=[["Start line","Move every day + low carb"],["First 10 lbs down","The hardest part is behind you"],["Halfway to 175","Clothes fit different, energy climbs"],["Hit 175 lbs","Goal weight — then carve the abs"],["Six-pack visible","A few lbs leaner — the abs show"],["Sub-3 Marathon 🐷","26.2 at the Flying Pig 4-Way · 2:59:59 goal"]];
+const RUNPATH=[
+["Starting out","Run/walk — building the engine, walk breaks welcome"],
+["1 mile nonstop","First big one — a full mile with zero walking"],
+["5K nonstop","3.1 miles — officially a runner"],
+["10K","6.2 miles — real endurance base"],
+["Half marathon","13.1 miles — the big-league distance"],
+["Full marathon 🐷","26.2 at the Flying Pig 4-Way"]];
 const PUSH=[["2027-01-19",223],["2027-02-16",215]];  // refreshed near-term targets from ~230; then controlled loss to 175
 const RACES=[
 ["Flying Pig 4-Way ⭐ your goal","Cincinnati · Sat May 1: 5K 7am + 10K 9am · Sun May 2: full marathon","Challenge"],
@@ -1444,7 +1456,7 @@ var offTimer=null,offSeq=0,offCache={};
 /* ============ STATE ============ */
 let state={
  isaac:{aura:0,bestStreak:0,history:{},goals:JSON.parse(JSON.stringify(DGOALS)),trophies:[]},
- dad:{history:{},weights:[{d:baseKey(),w:230}],food:{},calTarget:2000,races:[],phase:0,bestStreak:0,runStart:Date.now()}
+ dad:{history:{},weights:[{d:baseKey(),w:230}],food:{},calTarget:2000,races:[],phase:0,bestStreak:0,runStart:Date.now(),runLevel:0}
 };
 let profile=null, fdb=null, fdoc=null, saveTimer=null, lastT=0;
 
@@ -1478,7 +1490,7 @@ function fix(s){
  i.goals=Array.isArray(i.goals)?i.goals:JSON.parse(JSON.stringify(DGOALS));
  i.trophies=Array.isArray(i.trophies)?i.trophies:[];
  d.history=d.history&&typeof d.history==="object"?d.history:{};
- d.weights=Array.isArray(d.weights)&&d.weights.length?d.weights:[{d:baseKey(),w:230}];if(!d.runStart)d.runStart=Date.now();
+ d.weights=Array.isArray(d.weights)&&d.weights.length?d.weights:[{d:baseKey(),w:230}];if(!d.runStart)d.runStart=Date.now();if(d.runLevel===undefined)d.runLevel=0;
  d.food=d.food&&typeof d.food==="object"?d.food:{};
  d.calTarget=Number(d.calTarget)||2000;
  d.goalRate=Number(d.goalRate)||1.5;
@@ -2683,6 +2695,18 @@ function renderDadPlan(){
   el.addEventListener("click",()=>{state.dad.phase=i;scheduleSave();render();toast("Phase: "+p[0]);});
   pl.appendChild(el);
  });
+ var rpl=$("runPathList");
+ if(rpl){rpl.innerHTML="";var rlvl=(state.dad.runLevel||0);
+  RUNPATH.forEach(function(rp,ri){
+   var el=document.createElement("div");el.className="pstep"+(ri<=rlvl?" on":"");
+   el.innerHTML='<div class="dot"></div><div class="pl"><div class="pn"></div><div class="pd"></div></div>';
+   el.querySelector(".pn").textContent=(ri<=rlvl?"● ":"")+rp[0];
+   el.querySelector(".pd").textContent=rp[1];
+   el.style.cursor="pointer";
+   el.addEventListener("click",function(){var up=ri>(state.dad.runLevel||0);state.dad.runLevel=ri;scheduleSave();render();toast(up?("🏃 Level up — "+rp[0]+"!"):("Run level: "+rp[0]));});
+   rpl.appendChild(el);
+  });
+ }
  const rl=$("raceList");rl.innerHTML="";
  RACES.forEach((r,i)=>{
   const sel=state.dad.races.includes(i);
