@@ -1632,8 +1632,8 @@ function adaptEngine(){
  var gap=Math.round((need-tr.rate)*10)/10;out.gap=gap;
  if(gap>0.4){
   var cut2=Math.min(300,Math.round(gap*250/50)*50);
-  out.target=Math.max(1700,base-cut2);out.delta=out.target-base;out.status="behind";out.twoADay=true;
-  out.why="Scale’s moving "+tr.rate+" lb/wk but the "+goalLbl+" needs ~"+out.need+". Trimmed calories"+(out.target<=1700?" to the safe 1700 floor":(" by "+Math.abs(out.delta)))+" and added a PM cardio burn to close the gap.";
+  out.target=Math.max(1700,base-cut2);out.delta=out.target-base;out.status="behind";out.twoADay=(state.dad.twoADayOptIn===true);
+  out.why="Scale’s moving "+tr.rate+" lb/wk but the "+goalLbl+" needs ~"+out.need+". Trimmed calories"+(out.target<=1700?" to the safe 1700 floor":(" by "+Math.abs(out.delta)))+(out.twoADay?" and added a PM cardio burn to close the gap.":" — the gap closes on the plate, not a second workout. Just get today’s one session in; showing up is the win.");
  } else if(gap<-0.75){
   var ceil=Math.max(base,p.estMaint-250);
   out.target=Math.min(base+150,ceil);out.delta=out.target-base;out.status="ahead";
