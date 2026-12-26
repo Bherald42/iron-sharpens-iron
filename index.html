@@ -508,6 +508,7 @@ input,button{font-size:16px} /* prevent iOS zoom */
         <div id="dDrillList"></div>
         <div class="bonus" id="dBonusLine"></div>
         <button class="mini hidden" id="dPartial" style="margin:10px auto 0;display:block">Life happened — count today anyway</button>
+        <button class="mini" id="freshStart" style="margin:12px auto 0;display:block;opacity:.85">🔄 Fresh start — reset to Week 1 today</button>
       </div>
 
       <div class="card" id="pmCard" style="display:none;border-color:rgba(99,179,237,.5)">
@@ -1050,7 +1051,7 @@ function dadPlan(dow,wk){
   ["Run/walk intervals",reps+" × "+jog+" min easy jog / 90 sec walk","Easy = full conversation. Gasping? Slow the jog or walk longer — no shame, that's how beginners become runners."],
   ["Core finisher","2 rounds: 15 crunches, 12 leg raises, 30-sec plank","Low carb + cardio — your proven combo."],
   ["Cool-down","5 min walk + stretch",""]]};}
- if(key==="bike"){const st=dl?3:Math.min(6,4+Math.floor(wk/2)),m=wk>=4?4:3;
+ if(key==="bike"){var rwb=runWeek();const st=dl?3:Math.min(6,3+Math.floor(rwb/2)),m=rwb>=3?4:3;
   return{t:pre+"Bike Cross-Train",tag:"🚴 Low-Impact Burn",sub:"Week "+wk+" · saves the legs while still torching calories. Fat burns best when the carbs stay low.",d:[
   ["Warm-up spin","5 min easy",""],
   ["Intervals",st+" × "+m+" min strong / 2 min easy","Strong but smooth — legs working, posture tall."],
@@ -2831,6 +2832,10 @@ var _dr=$("dmRepeat");if(_dr)_dr.addEventListener("click",function(){dmRestart()
 var _dk=$("dmSkip");if(_dk)_dk.addEventListener("click",function(){dmPos++;dmRestart();});
 var _dsw=$("dmSlow");if(_dsw)_dsw.addEventListener("click",function(){dmSlow=!dmSlow;this.textContent="\ud83d\udc22 Slower: "+(dmSlow?"ON":"OFF");});
 var _fh=$("frHear");if(_fh)_fh.addEventListener("click",function(){var ph=FRPHRASE[doy()%FRPHRASE.length];sayFr(ph[0]);});
+var _fs=$("freshStart");if(_fs)_fs.addEventListener("click",function(){
+ if(!window.confirm("Fresh start? This resets your running and workout intensity back to Week 1, starting today — an easy re-entry after a break. Your weight, weigh-ins, streaks, notes, growth and Isaac\u2019s side are all kept.")) return;
+ state.dad.runStart=Date.now();state.dad.lvl=0;scheduleSave();render();window.scrollTo(0,0);toast("Fresh start \u2014 Week 1 begins today. Let\u2019s go \ud83d\udd25");
+});
 initCollapsibles();
 $("scanClose").addEventListener("click",closeScanner);
 var _smb=$("scanManualBtn");if(_smb)_smb.addEventListener("click",useManualBarcode);
